@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SNIPER V6.4 PRO COMPLETA</title>
+  <style>
+    :root{--bg:#08111f;--card:#0d1a30;--line:#27425f;--text:#eef4ff;--muted:#9fb2d0;--green:#34d399;--yellow:#fbbf24;--red:#ef4444}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1600px;margin:auto;padding:18px}.hero,.summary,.filters,.tracker{display:grid;gap:16px}.hero{grid-template-columns:2fr 1fr}.summary{grid-template-columns:repeat(6,1fr)}.filters{grid-template-columns:1.5fr 1fr 1fr 1fr auto}.tracker{grid-template-columns:1.2fr .8fr}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.title{font-size:40px;font-weight:900;margin:0 0 8px}.small{font-size:13px;color:var(--muted)}.metric{font-size:38px;font-weight:900}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+    input,select,button{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #33506f;background:#12253e;color:#eef4ff} button{cursor:pointer;font-weight:800}.primary{background:linear-gradient(135deg,#34d399,#6ee7b7);color:#082316;border:none}.warn{background:linear-gradient(135deg,#fbbf24,#fde68a);color:#3f2900;border:none}
+    .pill{display:inline-block;margin:4px 4px 0 0;padding:7px 10px;border-radius:10px;background:#102038;border:1px solid #35526f;font-size:12px}.status{display:inline-block;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800}.verde{background:#154634;color:#a6f0cc}.observar{background:#574517;color:#ffe494}.evitar{background:#592129;color:#ffb1b1}.oportunidade{background:#173b63;color:#b9d8ff}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}.tab{padding:10px 14px;border-radius:12px;border:1px solid #33506f;background:#12253e;color:#fff;cursor:pointer;font-weight:800}.tab.active{background:linear-gradient(135deg,#34d399,#6ee7b7);color:#082316;border:none}
+    table{width:100%;border-collapse:collapse} td,th{border-bottom:1px solid #27425f;padding:8px;text-align:left;font-size:13px}
+    @media(max-width:1200px){.hero,.summary,.filters,.tracker{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="card">
+      <div class="title">SNIPER V6.4 PRO COMPLETA</div>
+      <div class="small">Busca automática de jogos do dia para <b>BTTS pré-jogo</b> usando API principal + fallback ESPN. Quando faltarem dados, o sistema entra em <b>modo leitura</b> e marca como <b>Oportunidade</b> em vez de inventar 0:0 fake.</div>
+      <div class="small" style="margin-top:8px">Regras: odds próximas quando vierem, classificação próxima quando vier, gols feitos/sofridos equilibrados, tendência de marcar e sofrer, e bloqueio só para cenário realmente fake.</div>
+    </div>
+    <div class="card">
+      <div id="mode"><b>Inicializando...</b></div>
+      <button id="refresh" class="primary" style="margin-top:10px">Buscar jogos do dia</button>
+      <button id="examples" class="warn" style="margin-top:10px">Carregar exemplos</button>
+      <div id="last" class="small" style="margin-top:12px">Aguardando busca…</div>
+      <div id="notice" class="small" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <div class="summary">
+    <div class="card"><div class="small">Jogos</div><div id="mTotal" class="metric">0</div></div>
+    <div class="card"><div class="small">Elite</div><div id="mElite" class="metric">0</div></div>
+    <div class="card"><div class="small">Oportunidade</div><div id="mOpp" class="metric">0</div></div>
+    <div class="card"><div class="small">Bloqueados</div><div id="mBlocked" class="metric">0</div></div>
+    <div class="card"><div class="small">Múltipla 3</div><div id="mM3" class="metric">0</div></div>
+    <div class="card"><div class="small">Múltipla 4</div><div id="mM4" class="metric">0</div></div>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <div class="card filters">
+    <input id="search" placeholder="Buscar por liga ou time">
+    <select id="filterStatus">
+      <option value="all">Todos os níveis</option>
+      <option value="elite">Só elite</option>
+      <option value="opp">Só oportunidade</option>
+      <option value="block">Só bloqueados</option>
+    </select>
+    <select id="filterRisk">
+      <option value="all">Todos os riscos</option>
+      <option value="BAIXO">Baixo</option>
+      <option value="MÉDIO">Médio</option>
+      <option value="ALTO">Alto</option>
+    </select>
+    <select id="sortBy">
+      <option value="score">Melhores primeiro</option>
+      <option value="league">Liga A-Z</option>
+      <option value="risk">Risco primeiro</option>
+    </select>
+    <button id="clearFilters">Limpar</button>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="all">Todos</button>
+    <button class="tab" data-tab="elite">Elite</button>
+    <button class="tab" data-tab="opp">Oportunidade</button>
+    <button class="tab" data-tab="block">Bloqueados</button>
+    <button class="tab" data-tab="m3">Múltipla 3</button>
+    <button class="tab" data-tab="m4">Múltipla 4</button>
+  </div>
+
+  <div style="height:16px"></div>
+  <div id="cards" class="cards"></div>
+
+  <div style="height:16px"></div>
+
+  <div class="tracker">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>Tracker prematch</b>
+        <button id="clearTracker">Limpar histórico</button>
+      </div>
+      <table style="margin-top:10px">
+        <thead><tr><th>Data</th><th>Jogo</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody id="trackerBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div><b>Múltiplas sugeridas</b></div>
+      <div id="multiplesBox" class="small" style="margin-top:12px">Nenhuma múltipla gerada ainda.</div>
+      <div style="height:16px"></div>
+      <b>Resumo tracker</b>
+      <table style="margin-top:10px">
+        <tr><td>Entradas</td><td id="tTotal">0</td></tr>
+        <tr><td>Green</td><td id="tGreen">0</td></tr>
+        <tr><td>Red</td><td id="tRed">0</td></tr>
+        <tr><td>Void</td><td id="tVoid">0</td></tr>
+        <tr><td>Taxa green</td><td id="tRate">0%</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRACK='prematch_v64_track';
+const CACHE='prematch_v64_cache';
+let currentTab='all';
+let games=[];
+
+const $=id=>document.getElementById(id);
+function saveTracker(v){ localStorage.setItem(TRACK, JSON.stringify(v)); }
+function loadTracker(){ try{return JSON.parse(localStorage.getItem(TRACK)||'[]')}catch(e){return[]} }
+function saveCache(v){ localStorage.setItem(CACHE, JSON.stringify(v)); }
+function loadCache(){ try{return JSON.parse(localStorage.getItem(CACHE)||'[]')}catch(e){return[]} }
+function fmt(v){ return (v===null || v===undefined || Number.isNaN(v)) ? '-' : v; }
+
+function statusByGame(score, blocked, partial){
+  if(blocked) return {label:'BLOQUEADO', cls:'evitar'};
+  if(score >= 80 && !partial) return {label:'BTTS ELITE', cls:'verde'};
+  if(score >= 72) return {label:'OPORTUNIDADE', cls:'oportunidade'};
+  if(score >= 64) return {label:'OBSERVAR', cls:'observar'};
+  return {label:'EVITAR', cls:'evitar'};
+}
+function riskAuto(score, blocked, partial){
+  if(blocked) return 'ALTO';
+  if(partial && score >= 72) return 'MÉDIO';
+  if(score >= 84) return 'BAIXO';
+  if(score >= 72) return 'MÉDIO';
+  return 'ALTO';
+}
+
+function analyze(g){
+  let score=0, reasons=[], blocked=false;
+  const hasOdds = g.oddHome!=null && g.oddAway!=null;
+  const hasPos = g.posHome!=null && g.posAway!=null;
+  const hasGoals = g.gfHome!=null && g.gaHome!=null && g.gfAway!=null && g.gaAway!=null;
+  const partial = !(hasOdds && hasPos && hasGoals);
+
+  const oddDiff = hasOdds ? Math.abs(Number(g.oddHome)-Number(g.oddAway)) : null;
+  if(hasOdds){
+    if(oddDiff <= 0.45){ score += 20; reasons.push('Odds equilibradas'); }
+    else if(oddDiff <= 0.75){ score += 8; reasons.push('Odds aceitáveis'); }
+    else if(oddDiff <= 1.00){ score -= 6; reasons.push('Odds mais abertas'); }
+    else { score -= 18; blocked = true; reasons.push('Odds muito desbalanceadas'); }
+  }else{
+    score -= 2; reasons.push('Odds indisponíveis');
+  }
+
+  const posDiff = hasPos ? Math.abs(Number(g.posHome)-Number(g.posAway)) : null;
+  if(hasPos){
+    if(posDiff <= 5){ score += 16; reasons.push('Classificação próxima'); }
+    else if(posDiff <= 8){ score += 6; reasons.push('Classificação razoável'); }
+    else { score -= 8; reasons.push('Classificação distante'); }
+  }else{
+    score -= 2; reasons.push('Tabela incompleta');
+  }
+
+  const gfH = g.gfHome, gaH = g.gaHome, gfA = g.gfAway, gaA = g.gaAway;
+  if(hasGoals){
+    if(gfH >= 30 && gaH >= 25){ score += 14; reasons.push('Casa faz e sofre'); }
+    if(gfA >= 30 && gaA >= 25){ score += 14; reasons.push('Fora faz e sofre'); }
+    if(gfH >= 40) score += 6;
+    if(gfA >= 40) score += 6;
+    if(gaH >= 28) score += 5;
+    if(gaA >= 28) score += 5;
+
+    if(gfH < 20 || gfA < 20){ score -= 18; blocked = true; reasons.push('Um time marca pouco'); }
+    if(gaH < 15 || gaA < 15){ score -= 16; blocked = true; reasons.push('Um time sofre pouco'); }
+
+    const fakePrematch = (gfH < 25 && gaH < 20) || (gfA < 25 && gaA < 20);
+    if(fakePrematch){ score -= 14; blocked = true; reasons.push('Cenário fake / sem perfil BTTS'); }
+  }else{
+    score -= 3; reasons.push('Gols de tabela incompletos');
+  }
+
+  if(g.homeTrend === 'balanced'){ score += 10; reasons.push('Casa equilibrado para BTTS'); }
+  if(g.awayTrend === 'balanced'){ score += 10; reasons.push('Fora equilibrado para BTTS'); }
+  if(g.homeTrend === 'scores_only'){ score -= 5; reasons.push('Casa sofre menos'); }
+  if(g.awayTrend === 'scores_only'){ score -= 5; reasons.push('Fora sofre menos'); }
+  if(g.homeTrend === 'concedes_only'){ score += 3; }
+  if(g.awayTrend === 'concedes_only'){ score += 3; }
+  if(g.homeTrend === 'weak' || g.awayTrend === 'weak'){
+    score -= 8; reasons.push('Um lado é fraco');
+    if(!partial) blocked = true;
+  }
+
+  if(g.h2h === 'good'){ score += 10; reasons.push('H2H favorável'); }
+  else if(g.h2h === 'bad'){ score -= 12; reasons.push('H2H ruim'); }
+
+  if(g.leagueType === 'small'){ score += 10; reasons.push('Liga pequena com valor'); }
+  else if(g.leagueType === 'big'){ score += 2; }
+
+  score = Math.max(0, Math.min(95, Math.round(score)));
+  const status = statusByGame(score, blocked, partial);
+  const risk = riskAuto(score, blocked, partial);
+  return {...g, score, status, risk, blocked, partial, reasons};
+}
+
+function getTop3(){ return games.filter(g=>!g.blocked && g.score >= 76).slice(0,3); }
+function getTop4(){ return games.filter(g=>!g.blocked && g.score >= 76).slice(0,4); }
+
+function matchFilters(g){
+  const q = $('search').value.trim().toLowerCase();
+  if(q && !(`${g.league} ${g.home} ${g.away}`).toLowerCase().includes(q)) return false;
+
+  const fs = $('filterStatus').value;
+  if(fs === 'elite' && g.status.label !== 'BTTS ELITE') return false;
+  if(fs === 'opp' && g.status.label !== 'OPORTUNIDADE') return false;
+  if(fs === 'block' && !g.blocked) return false;
+
+  const fr = $('filterRisk').value;
+  if(fr !== 'all' && g.risk !== fr) return false;
+
+  if(currentTab === 'elite' && g.status.label !== 'BTTS ELITE') return false;
+  if(currentTab === 'opp' && g.status.label !== 'OPORTUNIDADE') return false;
+  if(currentTab === 'block' && !g.blocked) return false;
+  if(currentTab === 'm3'){
+    const keys = new Set(getTop3().map(x=>`${x.league}|${x.home}|${x.away}`));
+    if(!keys.has(`${g.league}|${g.home}|${g.away}`)) return false;
+  }
+  if(currentTab === 'm4'){
+    const keys = new Set(getTop4().map(x=>`${x.league}|${x.home}|${x.away}`));
+    if(!keys.has(`${g.league}|${g.home}|${g.away}`)) return false;
+  }
+  return true;
+}
+
+function renderMultiples(){
+  const top3=getTop3(), top4=getTop4();
+  $('mM3').textContent = top3.length===3 ? 1 : 0;
+  $('mM4').textContent = top4.length===4 ? 1 : 0;
+  let html='';
+  if(top3.length===3){
+    html += `<div class="pill">🔥 Múltipla 3 pronta</div><div style="margin-top:8px">${top3.map(g=>`${g.home} x ${g.away} (${g.score}/95)`).join('<br>')}</div><div class="small" style="margin-top:8px">Mercado: BTTS</div><div style="height:12px"></div>`;
+  }
+  if(top4.length===4){
+    html += `<div class="pill">💣 Múltipla 4 pronta</div><div style="margin-top:8px">${top4.map(g=>`${g.home} x ${g.away} (${g.score}/95)`).join('<br>')}</div><div class="small" style="margin-top:8px">Mercado: BTTS</div>`;
+  }
+  $('multiplesBox').innerHTML = html || 'Nenhuma múltipla gerada ainda.';
+}
+
+function render(){
+  $('mTotal').textContent = games.length;
+  $('mElite').textContent = games.filter(g=>g.status.label==='BTTS ELITE').length;
+  $('mOpp').textContent = games.filter(g=>g.status.label==='OPORTUNIDADE').length;
+  $('mBlocked').textContent = games.filter(g=>g.blocked).length;
+  renderMultiples();
+
+  let view = games.filter(matchFilters);
+  const sort=$('sortBy').value;
+  view.sort((a,b)=>{
+    if(sort==='league') return a.league.localeCompare(b.league);
+    if(sort==='risk'){
+      const map={ALTO:3,'MÉDIO':2,'BAIXO':1};
+      return map[a.risk]-map[b.risk];
+    }
+    return b.score-a.score;
+  });
+
+  $('cards').innerHTML = view.length ? view.map(g=>`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between"><b>${g.league}</b><span class="pill">${g.leagueType==='small'?'Liga pequena':'Liga padrão'}</span></div>
+      <div style="font-size:24px;font-weight:900;margin:8px 0">${g.home} x ${g.away}</div>
+      <div>
+        ${[
+          `Odds ${fmt(g.oddHome)} x ${fmt(g.oddAway)}`,
+          `Posições ${fmt(g.posHome)} x ${fmt(g.posAway)}`,
+          `Casa ${fmt(g.gfHome)}:${fmt(g.gaHome)}`,
+          `Fora ${fmt(g.gfAway)}:${fmt(g.gaAway)}`,
+          `Score ${g.score}/95`,
+          `Risco ${g.risk}`,
+          g.partial ? 'Dados parciais' : 'Dados completos'
+        ].map(x=>`<span class="pill">${x}</span>`).join('')}
+      </div>
+      <div style="margin-top:12px">
+        <span class="status ${g.status.cls}">${g.status.label}</span>
+        ${g.blocked ? '<span class="pill">BLOQUEIO ATIVO</span>' : ''}
+      </div>
+      <div class="small" style="margin-top:10px">${g.reasons.join(' • ')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <button class="primary" onclick='saveToTracker("${encodeURIComponent(g.home)}","${encodeURIComponent(g.away)}",${g.score})'>Salvar no tracker</button>
+        <button onclick='removeGame("${encodeURIComponent(g.league)}","${encodeURIComponent(g.home)}","${encodeURIComponent(g.away)}")'>Remover</button>
+      </div>
+    </div>
+  `).join('') : '<div class="card">Nenhum jogo no filtro atual.</div>';
+  renderTracker();
+}
+
+window.saveToTracker = function(home, away, score){
+  let rows=loadTracker();
+  rows.unshift({id:Date.now(),date:new Date().toLocaleString('pt-BR'),game:`${decodeURIComponent(home)} x ${decodeURIComponent(away)}`,score,status:'PENDENTE'});
+  saveTracker(rows); renderTracker();
+}
+window.removeGame = function(league, home, away){
+  const l=decodeURIComponent(league), h=decodeURIComponent(home), a=decodeURIComponent(away);
+  const cache=loadCache().filter(g=>!(g.league===l && g.home===h && g.away===a));
+  saveCache(cache);
+  games=cache.map(analyze).sort((a,b)=>b.score-a.score);
+  render();
+}
+window.setStatus = function(id,status){
+  const rows=loadTracker().map(r=>r.id===id?{...r,status}:r);
+  saveTracker(rows); renderTracker();
+}
+function renderTracker(){
+  const rows=loadTracker();
+  $('trackerBody').innerHTML = rows.length ? rows.map(r=>`
+    <tr>
+      <td>${r.date}</td><td>${r.game}</td><td>${r.score}</td>
+      <td>
+        <button onclick="setStatus(${r.id},'GREEN')">G</button>
+        <button onclick="setStatus(${r.id},'RED')">R</button>
+        <button onclick="setStatus(${r.id},'VOID')">V</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="4" class="small">Nenhum registro.</td></tr>';
+  const green=rows.filter(r=>r.status==='GREEN').length, red=rows.filter(r=>r.status==='RED').length, voids=rows.filter(r=>r.status==='VOID').length, base=green+red;
+  $('tTotal').textContent=rows.length;
+  $('tGreen').textContent=green;
+  $('tRed').textContent=red;
+  $('tVoid').textContent=voids;
+  $('tRate').textContent=base?((green/base)*100).toFixed(1)+'%':'0%';
+}
+
+async function fetchAutomatic(){
+  $('notice').textContent='Buscando jogos e aplicando regras…';
+  try{
+    const res=await fetch('/api/prematch',{cache:'no-store'});
+    const data=await res.json();
+    const raw=Array.isArray(data.games)?data.games:[];
+    saveCache(raw);
+    games=raw.map(analyze).sort((a,b)=>b.score-a.score);
+    $('mode').innerHTML=`<b>Modo ativo: ${data.source||'API + fallback'}</b>`;
+    $('last').textContent='Última busca: '+new Date().toLocaleString('pt-BR');
+    $('notice').textContent=data.notice||'';
+    render();
+  }catch(e){
+    const raw=loadCache();
+    games=raw.map(analyze).sort((a,b)=>b.score-a.score);
+    $('mode').innerHTML='<b>Modo ativo: cache</b>';
+    $('notice').textContent='Falha na busca automática. Mostrando cache salvo.';
+    render();
+  }
+}
+
+function loadExamples(){
+  const examples=[
+    {league:'ESPANHA: TERCERA RFEF - GRUPO 13',home:'Molinense',away:'UCAM Murcia B',leagueType:'small',oddHome:2.70,oddAway:2.49,posHome:3,posAway:5,gfHome:40,gaHome:29,gfAway:44,gaAway:30,h2h:'good',homeTrend:'balanced',awayTrend:'balanced'},
+    {league:'ESPANHA: TERCERA RFEF - GRUPO 11',home:'Son Cladera',away:'Collerense',leagueType:'small',oddHome:2.64,oddAway:2.58,posHome:14,posAway:17,gfHome:34,gaHome:50,gfAway:33,gaAway:55,h2h:'good',homeTrend:'balanced',awayTrend:'balanced'}
+  ];
+  saveCache(examples);
+  games=examples.map(analyze).sort((a,b)=>b.score-a.score);
+  $('mode').innerHTML='<b>Modo ativo: exemplos</b>';
+  $('notice').textContent='Exemplos carregados.';
+  render();
+}
+
+$('refresh').onclick=fetchAutomatic;
+$('examples').onclick=loadExamples;
+$('clearFilters').onclick=()=>{
+  $('search').value=''; $('filterStatus').value='all'; $('filterRisk').value='all'; $('sortBy').value='score';
+  currentTab='all';
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelector('.tab[data-tab="all"]').classList.add('active');
+  render();
+};
+$('clearTracker').onclick=()=>{saveTracker([]); renderTracker();};
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab=btn.dataset.tab;
+    render();
+  };
+});
+['search','filterStatus','filterRisk','sortBy'].forEach(id=>$(id).oninput=render);
+
+games=loadCache().map(analyze).sort((a,b)=>b.score-a.score);
+render();
+</script>
+</body>
+</html>
